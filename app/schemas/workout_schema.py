@@ -1,12 +1,24 @@
-from marshmallow import Schema, fields, validates, ValidationError
+from marshmallow import Schema, fields, validate, validates, ValidationError
+from datetime import date
+
 
 class WorkoutSchema(Schema):
     id = fields.Int(dump_only=True)
-    date = fields.Date(required=True)
-    duration_minutes = fields.Int(required=True)
-    notes = fields.Str()
 
-    @validates("duration_minutes")
-    def validate_duration(self, value):
-        if value <= 0:
-            raise ValidationError("Duration must be greater than 0")
+    # Schema validations
+    name = fields.Str(
+        required=True,
+        validate=validate.Length(min=1, max=100, error="Name must be between 1 and 100 characters")
+    )
+    date = fields.Date(required=True)
+    duration_minutes = fields.Int(
+        required=True,
+        validate=validate.Range(min=1, max=600, error="Duration must be between 1 and 600 minutes")
+    )
+    notes = fields.Str(load_default=None)
+
+    # Custom schema validation: date cannot be in the future
+    @validates("date")
+    def validate_date(self, value):
+        if value > date.today():
+            raise ValidationError("Date cannot be in the future.")
